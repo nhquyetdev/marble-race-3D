@@ -661,7 +661,7 @@ function hdTex(){if(HD)return HD;HD={};
     for(const [inset,lw,c] of[[24,26,'#e9d3a1'],[58,8,'#c75c4a'],[80,14,'#5fb39b'],[110,4,'#e9d3a1']]){g.strokeStyle=c;g.lineWidth=lw;g.strokeRect(inset,inset,w-2*inset,h-2*inset)}
     for(let k=0;k<28;k++){const t=k/28,pts=[[150+t*(w-300),150],[150+t*(w-300),h-150],[150,150+t*(h-300)],[w-150,150+t*(h-300)]];for(const [x,y] of pts){g.fillStyle=k%2?'#e9d3a1':'#c75c4a';g.save();g.translate(x,y);g.rotate(.785);g.fillRect(-7,-7,14,14);g.restore()}}
     g.save();g.translate(w/2,h/2);for(let r=0;r<6;r++){g.rotate(Math.PI/3);g.fillStyle=r%2?'#e9d3a1':'#5fb39b';g.beginPath();g.ellipse(0,-120,46,120,0,0,6.29);g.fill()}g.fillStyle='#c75c4a';g.beginPath();g.arc(0,0,70,0,6.29);g.fill();g.fillStyle='#e9d3a1';g.beginPath();g.arc(0,0,30,0,6.29);g.fill();g.restore();
-    for(let x=0;x<w;x+=6){g.fillStyle='rgba(255,255,255,.05)';g.fillRect(x,0,2,h)}});
+});
   HD.art=[0,1,2].map(k=>ctex(256,192,(g,w,h)=>{const hu=[200,20,140][k],gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,`hsl(${hu} 60% 78%)`);gr.addColorStop(1,`hsl(${hu+30} 55% 60%)`);g.fillStyle=gr;g.fillRect(0,0,w,h);
     if(k===0){g.fillStyle='#ffd23f';g.beginPath();g.arc(190,50,26,0,6.29);g.fill();for(let i=0;i<3;i++){g.fillStyle=`hsl(${120+i*15} 40% ${35+i*8}%)`;g.beginPath();g.moveTo(0,h);g.lineTo(60+i*70,90+i*15);g.lineTo(180+i*60,h);g.fill()}}
     else if(k===1){for(let i=0;i<9;i++){g.fillStyle=`hsl(${i*40} 70% 60%)`;g.beginPath();g.arc(30+Math.random()*196,30+Math.random()*132,10+Math.random()*24,0,6.29);g.fill()}}
@@ -863,7 +863,7 @@ function buildTrack(tr){
       for(let i=0;i<n;i++)st.push({j:a+Math.floor(Math.random()*(j-a)),lat:(Math.random()*2-1)*P.S[a].w,h:.2+Math.random()*1.1});
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(ps,3));
       const pts=new THREE.Points(g,new THREE.PointsMaterial({color:'#ffffff',size:.28,transparent:true,opacity:.85,toneMapped:false}));pts.frustumCulled=false;trackG.add(pts);windFx.push({pts,st,S:P.S});a=-1}})});
-  if(O.theme==='room')buildRoom(tr,drnd);else{camera.far=900;camera.updateProjectionMatrix();scene.background=null;
+  if(O.theme==='room')buildRoom(tr,drnd);else{camera.far=900;camera.near=.1;camera.updateProjectionMatrix();scene.background=null;
   // floating islands
   const sp=tr.spine,far=(x,z)=>{for(let i=0;i<sp.length;i+=3){const q=sp[i];if((q.x-x)**2+(q.z-z)**2<18*18)return false}return true};
   for(let t=0,n=0;t<80&&n<18;t++){const q=sp[Math.floor(drnd()*(sp.length-1))],an=drnd()*6.283,dd=26+drnd()*70,x=q.x+Math.cos(an)*dd,z=q.z+Math.sin(an)*dd;if(!far(x,z))continue;n++;
@@ -884,10 +884,10 @@ function buildTrack(tr){
     m.rotation.x=-Math.PI/2;m.position.set(cx,tr.minY+dy,cz);trackG.add(m);cloudL.push({t,v:op<1?.004:.0015})}}
   spineLen=tr.spine.length;buildMini(tr)}
 function buildRoom(tr,drnd){const fy=tr.minY-12,pad=70,x0=tr.minX-pad,x1=tr.maxX+pad,z0=tr.minZ-pad,z1=tr.maxZ+pad,W=x1-x0,D=z1-z0,H=tr.maxY+60-fy,cx=(x0+x1)/2,cz=(z0+z1)/2,G=trackG,hd=O.gfx!=='low'?hdTex():null;
-  const diag=Math.hypot(W,D,H);camera.far=Math.max(900,diag*1.25);camera.updateProjectionMatrix();scene.fog.far=Math.max(760,diag*1.05);scene.background=scene.fog.color.clone();
+  const diag=Math.hypot(W,D,H);camera.far=Math.max(900,diag*1.25);camera.near=.4;camera.updateProjectionMatrix();scene.fog.far=Math.max(760,diag*1.05);scene.background=scene.fog.color.clone();
   const tx=(t,a,b)=>{const c=t.clone();c.needsUpdate=true;c.repeat.set(a,b);return c};
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial(hd?{map:tx(hd.floor,W/64,D/64),bumpMap:tx(hd.floorB,W/64,D/64),bumpScale:1,roughness:.42,metalness:0,envMapIntensity:.9}:{map:tx(floorTex,W/48,D/48),roughness:.5,metalness:0,envMapIntensity:.7}));floor.rotation.x=-Math.PI/2;floor.position.set(cx,fy,cz);floor.receiveShadow=true;G.add(floor);
-  const rug=new THREE.Mesh(new THREE.PlaneGeometry(W*.55,D*.55),new THREE.MeshStandardMaterial({map:tx(hd?hd.rug:rugTex,1,1),roughness:.95}));rug.rotation.x=-Math.PI/2;rug.position.set(cx,fy+.08,cz);rug.receiveShadow=true;G.add(rug);
+  const rug=new THREE.Mesh(new THREE.PlaneGeometry(W*.55,D*.55),new THREE.MeshStandardMaterial({map:tx(hd?hd.rug:rugTex,1,1),roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));rug.rotation.x=-Math.PI/2;rug.position.set(cx,fy+.35,cz);rug.receiveShadow=true;G.add(rug);
   for(const [px,pz,ry,len] of[[cx,z0,0,W],[cx,z1,Math.PI,W],[x0,cz,Math.PI/2,D],[x1,cz,-Math.PI/2,D]]){const wl=new THREE.Mesh(new THREE.PlaneGeometry(len,H),new THREE.MeshStandardMaterial({map:hd?tx(hd.wall,len/50,H/50):tx(wallTex,len/40,H/40),roughness:.9}));wl.position.set(px,fy+H/2,pz);wl.rotation.y=ry;G.add(wl);
     const bb=new THREE.Mesh(new THREE.BoxGeometry(len,3,.8),matWhite);bb.position.set(px,fy+1.5,pz);bb.rotation.y=ry;bb.translateZ(.4);G.add(bb)}
   const ceil=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({color:'#fbf5ec',roughness:.9}));ceil.rotation.x=Math.PI/2;ceil.position.set(cx,fy+H,cz);G.add(ceil);
@@ -910,7 +910,7 @@ function buildRoom(tr,drnd){const fy=tr.minY-12,pad=70,x0=tr.minX-pad,x1=tr.maxX
 function roomExtras(G,drnd,b,place){const {fy,x0,x1,z0,z1,W,D,H,cx,cz}=b,S=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),box=(w,h,d,mat,x,y,z,par)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);(par||G).add(m);return m};
   const wain=S('#e6cfae',.8),rail=S('#ffffff',.5),wood=S('#a8703f',.65),dark=S('#7a4f2b',.7),fab=S('#5b8fb9',.95),fab2=S('#e9e1d3',.95),cur=S('#d9605a',.95),brass=S('#d4a64a',.3,.8);
   for(const [px,pz,ry,len] of[[cx,z0,0,W],[cx,z1,Math.PI,W],[x0,cz,Math.PI/2,D],[x1,cz,-Math.PI/2,D]]){const g=new THREE.Group();g.position.set(px,fy,pz);g.rotation.y=ry;G.add(g);
-    box(len,H*.12,.5,wain,0,H*.06,.3,g);box(len,1.2,1.4,rail,0,H*.12,.6,g);for(let x=-len/2+20;x<len/2-10;x+=26){box(18,H*.08,.35,rail,x,H*.06,.6,g).scale.set(1,1,.4)}}
+    box(len,H*.12,.6,wain,0,H*.06,.8,g);box(len,1.2,1.6,rail,0,H*.12,1.1,g);for(let x=-len/2+20;x<len/2-10;x+=26){box(18,H*.08,.35,rail,x,H*.06,1.25,g).scale.set(1,1,.4)}}
   for(const k of[-1,1]){const wx=cx+k*W*.22,ww=Math.min(60,W*.25),wh=Math.min(46,H*.35),wy=fy+H*.55;for(const s of[-1,1]){const c=box(ww*.22,wh+14,1.5,cur,wx+s*(ww/2+ww*.13),wy-2,z0+1.6);c.scale.z=1}box(ww*1.5,1.2,1.2,brass,wx,wy+wh/2+8,z0+2.2)}
   {const g=new THREE.Group();g.position.set(x0+6,fy,cz+D*.22);g.rotation.y=Math.PI/2;G.add(g);const sw=34,sh=Math.min(56,H*.45),sd=10;box(sw,sh,1,wood,0,sh/2,-sd/2,g);for(const s of[-1,1])box(1.4,sh,sd,wood,s*sw/2,sh/2,0,g);
     for(let k=0;k<=4;k++){const y=k*sh/4;box(sw,1.2,sd,wood,0,y+.6,0,g);if(k<4){let x=-sw/2+1.5;while(x<sw/2-3){const bw=1.4+drnd()*2,bh=sh/4*(.55+drnd()*.35);box(bw,bh,sd*.75,S(`hsl(${Math.floor(drnd()*360)} 45% ${40+drnd()*25}%)`),x+bw/2,y+1.2+bh/2,0,g);x+=bw+.25}}}}
@@ -918,7 +918,7 @@ function roomExtras(G,drnd,b,place){const {fy,x0,x1,z0,z1,W,D,H,cx,cz}=b,S=(c,r=
     for(const s of[-1,0,1])box(17,4,15,fab2,s*17.5,10,1.5,g);for(const s of[-1,1])for(const t of[-1,1])box(2,3,2,dark,s*25,-1.5+1.5,t*8,g);
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,34,10),brass);pole.position.set(38,17,0);g.add(pole);const bs=new THREE.Mesh(new THREE.CylinderGeometry(4,4,.8,20),brass);bs.position.set(38,.4,0);g.add(bs);
     const shade=new THREE.Mesh(new THREE.CylinderGeometry(4,7,8,24,1,true),new THREE.MeshStandardMaterial({color:'#fff3d6',emissive:'#ffcf7a',emissiveIntensity:.7,side:THREE.DoubleSide}));shade.position.set(38,35,0);g.add(shade)}
-  HD.art.forEach((t,k)=>{const g=new THREE.Group(),zz=cz+(k-1)*Math.min(70,D*.22);g.position.set(x1-1,fy+H*.42,zz);g.rotation.y=-Math.PI/2;G.add(g);box(30,23,1.4,wood,0,0,0,g);const pic=new THREE.Mesh(new THREE.PlaneGeometry(26,19),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));pic.position.z=.8;g.add(pic)});
+  HD.art.forEach((t,k)=>{const g=new THREE.Group(),zz=cz+(k-1)*Math.min(70,D*.22);g.position.set(x1-1,fy+H*.42,zz);g.rotation.y=-Math.PI/2;G.add(g);box(30,23,1.4,wood,0,0,0,g);const pic=new THREE.Mesh(new THREE.PlaneGeometry(26,19),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));pic.position.z=1;g.add(pic)});
   for(let n=0;n<5;n++){const r=4+drnd()*3;place(r+2,g=>{const bl=new THREE.Mesh(new THREE.SphereGeometry(r,28,18),new THREE.MeshStandardMaterial({map:HD.ball,roughness:.35}));bl.position.y=r;bl.rotation.set(drnd()*3,drnd()*3,drnd()*3);bl.castShadow=true;g.add(bl)})}}
 function animTrack(fdt){const t=simT;
   for(const s of sweeps)s.rot.rotation.y=s.o.ph+s.o.om*t;
